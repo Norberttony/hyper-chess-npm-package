@@ -26,11 +26,8 @@ export class PlayersWidget extends BoardWidget {
         this.bottomPlyr = bottomPlyr;
 
         // whenever the board flips, update the player names.
-        boardgfx.skeleton.addEventListener("player-names", (event) => {
-            const { whiteName, blackName } = event.detail;
-            this.setNames(whiteName, blackName);
-        });
-        boardgfx.skeleton.addEventListener("flip", () => {
+        boardgfx.on("player-names", (wn, bn) => this.setNames(wn, bn));
+        boardgfx.on("flip", () => {
             const temp = topPlyr.innerText;
             topPlyr.innerText = bottomPlyr.innerText;
             bottomPlyr.innerText = temp;

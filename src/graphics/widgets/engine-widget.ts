@@ -50,9 +50,7 @@ export class EngineWidget extends BoardWidget {
                 this.stop();
         });
 
-        boardgfx.skeleton.addEventListener("variation-change", () => {
-            this.startThinking();
-        });
+        boardgfx.on("change-variation", () => this.startThinking());
     }
 
     public override enable(): void {

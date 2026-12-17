@@ -21,14 +21,11 @@ export class AudioWidget extends BoardWidget {
     constructor(boardgfx: BoardGraphics){
         super(boardgfx);
 
-        boardgfx.skeleton.addEventListener("single-scroll", (event) => {
-            const { prevVariation, variation } = event.detail;
-
-            const isForward = variation.prev === prevVariation;
-
+        boardgfx.on("single-scroll", (pv, v, ui) => {
+            const isForward = v.prev === pv;
             // only play audio if move scrolling is going forward by exactly 1
-            if (variation.type === "move" && isForward)
-                makeNoise(variation.move);
+            if (v.type === "move" && isForward)
+                makeNoise(v.move);
         });
     }
 }

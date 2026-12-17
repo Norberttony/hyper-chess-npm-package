@@ -46,15 +46,9 @@ export class ExtrasWidget extends BoardWidget {
         }
 
         // listening to game state events
-        boardgfx.skeleton.addEventListener("variation-change", () => {
-            this.updateFenText();
-            this.updatePgnText();
-        });
-        boardgfx.skeleton.addEventListener("new-variation", () => this.updatePgnText());
-        boardgfx.skeleton.addEventListener("loadFen", () => {
-            this.updateFenText();
-            this.updatePgnText();
-        });
+        boardgfx.on("change-variation", () => [ this.updateFenText(), this.updatePgnText() ]);
+        boardgfx.on("load-fen", () => [ this.updateFenText(), this.updatePgnText() ]);
+        boardgfx.on("new-variation", () => this.updatePgnText());
     }
 
     public override enable(): void {

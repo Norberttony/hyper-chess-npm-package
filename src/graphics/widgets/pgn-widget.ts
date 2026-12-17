@@ -5,7 +5,6 @@ import type { BoardGraphics } from "../board-graphics.js";
 import { VariationMove, VariationNode } from "../../game/variations-board/variation.js";
 import { VariationsBoard } from "../../game/variations-board/variations-board.js";
 import { getResultMarker } from "../../pgn/parse/utils.js";
-import { DeleteVariationEvent, ResultEvent, VariationChangeEvent } from "../board-events.js";
 
 // handles displaying any of the moves in a separate panel, splitting the PGN into variations as
 // necessary.
@@ -83,17 +82,11 @@ export class PgnWidget extends BoardWidget {
         this.pgnElem = pgnElem;
 
         // event listeners
-        boardgfx.skeleton.addEventListener("new-variation", () => this.updatePgnList());
-        boardgfx.skeleton.addEventListener("result", (event) => {
-            this.onResult(event);
-        });
-        boardgfx.skeleton.addEventListener("loadFen", () => this.updatePgnList());
-        boardgfx.skeleton.addEventListener("variation-change", (event) => {
-            this.onVariationChange(event);
-        });
-        boardgfx.skeleton.addEventListener("delete-variation", (event) => {
-            this.onDeleteVariation(event);
-        });
+        boardgfx.on("new-variation", () => this.updatePgnList());
+        boardgfx.on("load-fen",      () => this.updatePgnList());
+        boardgfx.on("result", (turn, term, winner, vm) => this.onResult(turn, winner, term, vm));
+        boardgfx.on("change-variation", (vn) => this.onVariationChange(vn));
+        boardgfx.on("delete-variation", (vm) => this.onDeleteVariation(vm));
 
         document.body.addEventListener("keydown", (event) => this.keydown(event));
     }
@@ -245,9 +238,7 @@ export class PgnWidget extends BoardWidget {
             this.buildPgnList(container, nextMain.next[0]);
     }
 
-    private onResult(event: ResultEvent): void {
-        const { winner, termination, variation } = event.detail;
-
+    private onResult(turn: Side, winner: Side, termination: string, variation: VariationMove): void {
         // do not alert on results occurring in pgn variations
         if (!variation.isMain())
             return;
@@ -274,9 +265,7 @@ export class PgnWidget extends BoardWidget {
         this.resultElem.innerHTML = `<span>${resultText}</span><br /><span style = "font-size: large;">${flavorText} ${termination}</span>`;
     }
     
-    private onVariationChange(event: VariationChangeEvent): void {
-        const { variation } = event.detail;
-
+    private onVariationChange(variation: VariationNode): void {
         if (variation.type !== "move")
             return selectPgnElem(this.pgnElem, undefined);
 
@@ -285,9 +274,7 @@ export class PgnWidget extends BoardWidget {
             selectPgnElem(this.pgnElem, elem);
     }
 
-    private onDeleteVariation(event: DeleteVariationEvent): void {
-        const { variation } = event.detail;
-
+    private onDeleteVariation(variation: VariationMove): void {
         if (variation == this.varBoard.getMainVariation() && this.resultElem && this.resultElem.parentNode){
             this.resultElem.parentNode.removeChild(this.resultElem);
             delete this.resultElem;

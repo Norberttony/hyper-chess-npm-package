@@ -48,9 +48,8 @@ export class GlyphWidget extends BoardWidget {
         boardgfx.getWidgetContainer(location).appendChild(container);
 
         // if boardgfx scrolls, the currently active NAGs might change
-        const skel = boardgfx.skeleton;
-        skel.addEventListener("single-scroll",    () => this.updateSelectedGlyphs());
-        skel.addEventListener("variation-change", () => this.updateSelectedGlyphs());
+        boardgfx.on("single-scroll", () => this.updateSelectedGlyphs());
+        boardgfx.on("change-variation", () => this.updateSelectedGlyphs());
     }
 
     private updateSelectedGlyphs(): void {

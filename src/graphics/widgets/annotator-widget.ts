@@ -48,7 +48,7 @@ export class AnnotatorWidget extends BoardWidget {
         boardgfx.boardDiv.addEventListener("mousemove",        (event) => this.mousemove(event));
         boardgfx.boardDiv.addEventListener("mouseup",          (event) => this.mouseup(event));
         boardgfx.boardDiv.addEventListener("contextmenu",      (event) => event.preventDefault());
-        boardgfx.skeleton.addEventListener("variation-change", ()      => this.clearAll());
+        boardgfx.on("change-variation", () => this.clearAll());
     }
 
     private redrawAll(): void {

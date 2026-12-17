@@ -7,13 +7,14 @@ import { getPieceSide, getPieceType, Side } from "../game/notation/piece.js";
 import { Move } from "../game/board/move.js";
 import { VariationMove, VariationNode } from "../game/variations-board/variation.js";
 import { getNagEntryFromSanGlyph, NagTable } from "./nag-table.js";
-import { EventDetail } from "./board-events.js";
+import { EventEmitter } from "./event-emitter.js";
+import { BoardEventMap } from "./board-events.js";
 
 // BoardGraphics has been created to handle the instantiation of a graphical board. The bare minimum
 // that it allows is a board element with pieces displayed on it, but it can support any combination
 // of widgets, that may listen to relevant state changes.
 
-export class BoardGraphics {
+export class BoardGraphics extends EventEmitter<BoardEventMap> {
     public skeleton: HTMLElement;
     public boardDiv: HTMLElement;
     public piecesDiv: HTMLElement;
@@ -37,6 +38,7 @@ export class BoardGraphics {
         skeleton: HTMLElement | null = null,
         private nagTable: NagTable = {},
     ){
+        super();
         this.skeleton = createSkeleton(skeleton);
         this.pool = new BoardElementPool(this.skeleton);
         this.skeleton.classList.add("board-graphics--board-blue", "board-graphics--pieces-cburnett");
@@ -134,7 +136,7 @@ export class BoardGraphics {
     }
 
     public setNames(whiteName: string | undefined, blackName: string | undefined): void {
-        this.dispatchEvent("player-names", { whiteName, blackName });
+        this.emit("player-names", whiteName, blackName);
     }
 
     // =========================== //
@@ -146,7 +148,7 @@ export class BoardGraphics {
 
         this.graphicalVariation = this.board.getVariationRoot();
         this.applyChanges(false);
-        this.dispatchEvent("loadFen", { fen });
+        this.emit("load-fen", fen);
     }
 
     public async loadPgn(pgn: string): Promise<void> {
@@ -155,7 +157,7 @@ export class BoardGraphics {
         // to-do: this should be temporary, but it's built to work with the PgnWidget
         const vm: VariationMove | undefined = this.board.getVariationRoot().next[0];
         if (vm)
-            this.dispatchEvent("new-variation", { variation: vm });
+            this.emit("new-variation", vm);
 
         const w = this.board.getPgn().headers.get("White");
         const b = this.board.getPgn().headers.get("Black");
@@ -176,9 +178,9 @@ export class BoardGraphics {
 
         // check if one of the variations follows the other
         if (cv.prev == gv || gv.prev == cv)
-            this.dispatchEvent("single-scroll", { prevVariation: gv, variation: cv, userInput });
+            this.emit("single-scroll", gv, cv, userInput);
 
-        this.dispatchEvent("variation-change", { variation: cv });
+        this.emit("change-variation", cv);
 
         // no variation changes!
         if (cv == gv)
@@ -188,24 +190,18 @@ export class BoardGraphics {
 
         // notify of a game result (potentially re-occurring)
         const result = this.board.getBoard().isGameOver();
-        if (result && cv.type === "move"){
-            this.dispatchEvent("result", {
-                turn:           this.board.getBoard().getTurn(),
-                termination:    result.termination,
-                winner:         result.winner,
-                variation:      cv,
-            });
-        }
+        if (result && cv.type === "move")
+            this.emit("result", this.board.getBoard().getTurn(), result.termination, result.winner, cv);
     }
 
     public deleteVariation(variation: VariationMove, isHelper = false): void {
         this.board.deleteVariation(variation, isHelper);
-        this.dispatchEvent("delete-variation", { variation });
+        this.emit("delete-variation", variation);
         this.applyChanges(false);
     }
 
     public onAnnotateVariation(vm: VariationMove): void {
-        this.dispatchEvent("annotation", { variation: vm });
+        this.emit("annotation", vm);
         this.applyChanges(false);
     }
 
@@ -216,7 +212,7 @@ export class BoardGraphics {
     public playMove(move: Move): VariationMove {
         const variation = this.board.playMove(move);
         if (variation)
-            this.dispatchEvent("new-variation", { variation });
+            this.emit("new-variation", variation);
         return variation;
     }
 
@@ -251,7 +247,7 @@ export class BoardGraphics {
     public flip(): void {
         this.skeleton.classList.toggle("board-graphics--flipped");
         this.display();
-        this.dispatchEvent("flip", undefined);
+        this.emit("flip");
     }
 
     public display(): void {
@@ -312,13 +308,6 @@ export class BoardGraphics {
 
     public getPieceElem(f: number, r: number): HTMLDivElement | undefined {
         return this.piecesDiv.getElementsByClassName(`${f}_${r}`)[0] as (HTMLDivElement | undefined);
-    }
-
-    private dispatchEvent<K extends keyof GlobalEventHandlersEventMap>(
-        name: K,
-        detail: EventDetail<GlobalEventHandlersEventMap[K]>
-    ): void {
-        this.skeleton.dispatchEvent(new CustomEvent(name, { detail }));
     }
 }
 

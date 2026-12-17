@@ -2,8 +2,8 @@ import { getFileFromSq, getRankFromSq } from "../../game/notation/coords.js";
 import { BoardWidget } from "./board-widget.js";
 import type { BoardGraphics } from "../board-graphics.js";
 import { getPieceSide, getPieceType } from "../../game/notation/piece.js";
-import { SingleScrollEvent } from "../board-events.js";
 import { Move } from "../../game/board/move.js";
+import { VariationNode } from "../../browser-index.js";
 
 // handles move animations
 
@@ -12,15 +12,11 @@ export class AnimationWidget extends BoardWidget {
 
     constructor(boardgfx: BoardGraphics){
         super(boardgfx);
-        boardgfx.skeleton.addEventListener("single-scroll", (event) => {
-            this.singleScroll(event);
-        });
+        boardgfx.on("single-scroll", (pv, v, ui) => this.singleScroll(pv, v, ui));
     }
 
-    singleScroll(event: SingleScrollEvent){
-        const { prevVariation, variation, userInput } = event.detail;
+    singleScroll(prevVariation: VariationNode, variation: VariationNode, userInput: boolean){
         const pool = this.boardgfx.getPool();
-
         const isFlipped = this.boardgfx.isFlipped;
 
         // clear queued animations
