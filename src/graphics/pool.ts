@@ -86,7 +86,7 @@ export function setAllLastMoveHighlightsToPool(container: HTMLElement): void {
 }
 
 // attaches a glyph to the piece element
-export function attachGlyph(elem: HTMLElement, src: string): void {
+export function attachGlyphElem(elem: HTMLElement, src: string): void {
     const div = document.createElement("div");
     div.classList.add("glyph");
     div.style.backgroundImage = `url(${src})`;

@@ -3,7 +3,7 @@ import { setInputTarget } from "./input.js";
 import { BoardWidget, getFirstElemOfClass, getWidgetLocName, WidgetLocation } from "./widgets/board-widget.js";
 import {
     setAllPiecesToPool, setAllMoveHighlightsToPool, setAllLastMoveHighlightsToPool,
-    getPieceFromPool, getLastMoveHighlightFromPool, attachGlyph
+    getPieceFromPool, getLastMoveHighlightFromPool, attachGlyphElem
 } from "./pool.js";
 import { getPieceSide, getPieceType, Move, Side } from "../index.js";
 import { VariationMove } from "./pgn/variation.js";
@@ -170,7 +170,7 @@ export class BoardGraphics extends VariationsBoard {
             for (const g of cv.glyphs){
                 const pieceElem = this.getPieceElem(toX, toY);
                 if (pieceElem)
-                    attachGlyph(pieceElem, g);
+                    attachGlyphElem(pieceElem, g);
             }
         }
 
