@@ -7,8 +7,8 @@ import { ThinkStats } from "../../engine/utils.js";
 import { LAN } from "../../game/coords.js";
 
 export class EngineWidget extends BoardWidget {
-    private engine: WebBotProcess = new WebBotProcess("./scripts/hyper-active/main.js");
-    private protocol: UCIBotProtocol = new UCIBotProtocol(this.engine);
+    private engine: WebBotProcess;
+    private protocol: UCIBotProtocol;
 
     private container: HTMLElement;
     private activeElem: HTMLInputElement;
@@ -17,8 +17,11 @@ export class EngineWidget extends BoardWidget {
     private depthElem: HTMLElement;
     private npsElem: HTMLElement;
 
-    constructor(boardgfx: BoardGraphics, location: WidgetLocation){
+    constructor(boardgfx: BoardGraphics, location: WidgetLocation, engineWorkerPath: string = "./scripts/hyper-active/main.js"){
         super(boardgfx);
+
+        this.engine = new WebBotProcess(engineWorkerPath);
+        this.protocol = new UCIBotProtocol(this.engine);
 
         const container = document.createElement("div");
         container.classList.add("board-graphics__engine");
